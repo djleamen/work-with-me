@@ -471,7 +471,7 @@ function initializeAI() {
     if (savedApiKey) {
         aiService.initialize(savedApiKey).then(() => {
             console.log('AI Service initialized with saved API key');
-            addAIMessage('I\'m powered by GPT 4.1! I can understand your drawings and provide intelligent feedback. Start creating!');
+            addAIMessage(`I'm powered by ${aiService.visionModel}! I can understand your drawings and provide intelligent feedback. Start creating!`);
         }).catch(err => {
             console.error('Failed to initialize AI:', err);
             showApiKeyModal();
@@ -508,7 +508,7 @@ document.getElementById('saveApiKey').addEventListener('click', () => {
     
     aiService.initialize(apiKey).then(() => {
         hideApiKeyModal();
-        addAIMessage('🚀 AI initialized! I\'m powered by GPT-4 and ready to help you create, learn, and draw together!');
+        addAIMessage(`🚀 AI initialized! I'm powered by ${aiService.visionModel} and ready to help you create, learn, and draw together!`);
         useDemoMode = false;
     }).catch(err => {
         alert('Failed to initialize AI. Please check your API key and try again.');
