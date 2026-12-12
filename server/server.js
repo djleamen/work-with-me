@@ -12,7 +12,10 @@ import cors from 'cors';
 import { config } from 'dotenv';
 import OpenAI from 'openai';
 import crypto from 'crypto';
-config({ path: '../.env' });
+import { fileURLToPath } from 'url';
+// Resolve the repo-root .env from this file, not the working directory, so
+// `node server/server.js` from the root finds it as well as `npm start`.
+config({ path: fileURLToPath(new URL('../.env', import.meta.url)) });
 
 const app = express();
 const server = createServer(app);
@@ -222,20 +225,7 @@ class DrawingSession {
     this.ws = ws;
     this.sessionId = sessionId;
     this.conversationHistory = [{ role: 'system', content: ASSISTANT_SYSTEM_PROMPT }];
-    this.canvasHistory = [];
     this.createdAt = Date.now();
-  }
-
-  addCanvasSnapshot(imageData) {
-    this.canvasHistory.push({
-      timestamp: Date.now(),
-      data: imageData
-    });
-
-    // keep only last 5 snapshots to save memory
-    if (this.canvasHistory.length > 5) {
-      this.canvasHistory.shift();
-    }
   }
 
   /**
@@ -338,22 +328,6 @@ wss.on('connection', (ws) => {
       const message = JSON.parse(data.toString());
       
       switch (message.type) {
-        case 'canvas_update': {
-          if (typeof message.imageData !== 'string' || !message.imageData.trim()) {
-            ws.send(JSON.stringify({
-              type: 'error',
-              message: 'canvas_update requires imageData'
-            }));
-            break;
-          }
-          session.addCanvasSnapshot(message.imageData);
-          ws.send(JSON.stringify({
-            type: 'ack',
-            message: 'Canvas updated'
-          }));
-          break;
-        }
-
         case 'assist': {
           if (typeof message.content !== 'string' || !message.content.trim()) {
             send({ type: 'assist_error', turnId: message.turnId, message: 'assist requires non-empty content' });
@@ -373,36 +347,6 @@ wss.on('connection', (ws) => {
             console.error('Assist error:', assistError);
             send({ type: 'assist_error', turnId, message: assistError.message });
           }
-          break;
-        }
-
-        case 'request_drawing':
-          ws.send(JSON.stringify({
-            type: 'draw_command',
-            shapes: message.shapes || [],
-            timestamp: Date.now()
-          }));
-          break;
-
-        case 'broadcast_drawing': {
-          const drawingData = {
-            type: 'ai_drawing',
-            commands: message.commands,
-            description: message.description,
-            fromSession: sessionId,
-            timestamp: Date.now()
-          };
-          
-          // send to originator
-          ws.send(JSON.stringify(drawingData));
-
-          // optionally broadcast to other sessions
-
-          // sessions.forEach((s, id) => {
-          //   if (id !== sessionId && s.ws.readyState === 1) {
-          //     s.ws.send(JSON.stringify(drawingData));
-          //   }
-          // });
           break;
         }
 
@@ -451,7 +395,6 @@ app.get('/stats', (req, res) => {
     sessions: Array.from(sessions.values()).map(s => ({
       id: s.sessionId,
       messagesCount: s.conversationHistory.length,
-      canvasSnapshots: s.canvasHistory.length,
       uptime: Date.now() - s.createdAt
     }))
   });
