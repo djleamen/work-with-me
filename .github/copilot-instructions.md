@@ -121,7 +121,7 @@ Currently, the project uses manual testing. Start the application and test:
 ### Real-time Features
 - WebSocket-based bidirectional communication
 - Session management for conversation history
-- Canvas state synchronization
+- Each `assist` turn carries its own canvas snapshot (the server keeps no canvas state)
 - Error handling and automatic reconnection
 
 ## Important Design Decisions
@@ -148,7 +148,6 @@ The frontend uses vanilla JS (no frameworks) to:
 ### WebSocket Server Design
 - Plain `ws` WebSocket server with a custom JSON message protocol
 - Session-based conversation management
-- Canvas history tracking for analysis
 - Real-time bidirectional communication
 
 ## Security Considerations
