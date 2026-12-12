@@ -195,20 +195,6 @@ class WSClient {
         }
     }
 
-    updateCanvas(imageDataUrl) {
-        return this.send({
-            type: 'canvas_update',
-            imageData: imageDataUrl
-        });
-    }
-
-    requestDrawing(shapes) {
-        return this.send({
-            type: 'request_drawing',
-            shapes: shapes
-        });
-    }
-
     ping() {
         return this.send({ type: 'ping' });
     }
