@@ -9,12 +9,10 @@ let isDrawing = false;
 let currentTool = 'pen';
 let currentColor = '#000000';
 let brushSize = 3;
-let history = [];
+let undoHistory = [];
 let historyStep = -1;
 let shapeStartX, shapeStartY;
 let isDrawingShape = false;
-let lastUserMessage = '';
-let lastAIMessage = '';
 let pendingAIDrawOffer = null;
 
 function getCanvasSnapshot(type = 'image/png', quality = 1.0) {
@@ -45,10 +43,10 @@ window.addEventListener('resize', resizeCanvas);
 
 function saveState() {
     historyStep++;
-    if (historyStep < history.length) {
-        history.length = historyStep;
+    if (historyStep < undoHistory.length) {
+        undoHistory.length = historyStep;
     }
-    history.push(getCanvasSnapshot());
+    undoHistory.push(getCanvasSnapshot());
 }
 
 saveState();
@@ -269,7 +267,7 @@ document.getElementById('undo').addEventListener('click', () => {
     if (historyStep > 0) {
         historyStep--;
         const img = new Image();
-        img.src = history[historyStep];
+        img.src = undoHistory[historyStep];
         img.onload = () => {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.drawImage(img, 0, 0);
@@ -326,7 +324,6 @@ function addAIMessage(content) {
     addMessage(content, false);
 
     if (typeof content === 'string') {
-        lastAIMessage = content;
         analyzeAIMessageForDrawOffers(content);
     }
 }
@@ -663,7 +660,6 @@ async function handleSendMessage() {
     
     addUserMessage(message);
     chatInput.value = '';
-    lastUserMessage = message;
     const lowerMsg = message.toLowerCase();
     const analysisOnly = isAnalysisOnlyQuery(lowerMsg);
 
@@ -952,7 +948,7 @@ function analyzeCurrentDrawing() {
     }
 }
 
-function handleMathRequest(message) {
+function handleMathRequest() {
     addAIMessage(`I can help with math! Here are some things I can do:
     
     • Solve equations step by step
@@ -970,7 +966,7 @@ function handleMathRequest(message) {
     }
 }
 
-function handleHelpRequest(message) {
+function handleHelpRequest() {
     addAIMessage(`Here's how to use the app:
     
     **Tools:**
@@ -1090,7 +1086,7 @@ function handleImprovementAdvice() {
     addAIMessage(tips[Math.floor(Math.random() * tips.length)]);
 }
 
-function handleGeneralQuery(message) {
+function handleGeneralQuery() {
     const responses = [
         'That\'s interesting! Tell me more about what you\'d like to create.',
         'I\'m here to help! Would you like some drawing tips or shall we work on something specific?',
@@ -1109,20 +1105,14 @@ function drawStar(cx, cy, spikes, outerRadius, innerRadius, color) {
     
     ctx.beginPath();
     let rot = Math.PI / 2 * 3;
-    let x = cx;
-    let y = cy;
     const step = Math.PI / spikes;
     
     ctx.moveTo(cx, cy - outerRadius);
     for (let i = 0; i < spikes; i++) {
-        x = cx + Math.cos(rot) * outerRadius;
-        y = cy + Math.sin(rot) * outerRadius;
-        ctx.lineTo(x, y);
+        ctx.lineTo(cx + Math.cos(rot) * outerRadius, cy + Math.sin(rot) * outerRadius);
         rot += step;
         
-        x = cx + Math.cos(rot) * innerRadius;
-        y = cy + Math.sin(rot) * innerRadius;
-        ctx.lineTo(x, y);
+        ctx.lineTo(cx + Math.cos(rot) * innerRadius, cy + Math.sin(rot) * innerRadius);
         rot += step;
     }
     ctx.lineTo(cx, cy - outerRadius);

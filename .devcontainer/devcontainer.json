@@ -1,12 +1,13 @@
 {
-  "name": "Java",
-  "image": "mcr.microsoft.com/devcontainers/java:1-21",
+  "name": "Work With Me",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
   "features": {
-    "ghcr.io/devcontainers/features/java:1": {
-      "version": "none",
-      "installMaven": "true",
-      "mavenVersion": "3.8.6",
-      "installGradle": "true"
-    }
-  }
+    "ghcr.io/devcontainers/features/python:1": {}
+  },
+  "forwardPorts": [8000, 3001],
+  "portsAttributes": {
+    "8000": { "label": "web" },
+    "3001": { "label": "websocket server" }
+  },
+  "postCreateCommand": "npm ci && npm ci --prefix server"
 }
