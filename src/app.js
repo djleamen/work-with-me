@@ -884,9 +884,9 @@ function processUserMessage(message) {
     
     setTimeout(() => {
         if (lowerMessage.includes('math') || lowerMessage.includes('equation') || lowerMessage.includes('solve')) {
-            handleMathRequest(message);
+            handleMathRequest();
         } else if (lowerMessage.includes('help') || lowerMessage.includes('how')) {
-            handleHelpRequest(message);
+            handleHelpRequest();
         } else if ((lowerMessage.includes('draw') || lowerMessage.includes('show') || lowerMessage.includes('make')) && aiCanDraw) {
             handleDrawRequest(message);
         } else if (lowerMessage.includes('color') || lowerMessage.includes('colour')) {
@@ -896,7 +896,7 @@ function processUserMessage(message) {
         } else if (lowerMessage.includes('what') && (lowerMessage.includes('drew') || lowerMessage.includes('draw'))) {
             analyzeCurrentDrawing();
         } else {
-            handleGeneralQuery(message);
+            handleGeneralQuery();
         }
     }, 300);
 }

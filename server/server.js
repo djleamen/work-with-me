@@ -7,12 +7,12 @@
 
 import express from 'express';
 import { WebSocketServer } from 'ws';
-import { createServer } from 'http';
+import { createServer } from 'node:http';
 import cors from 'cors';
 import { config } from 'dotenv';
 import OpenAI from 'openai';
-import crypto from 'crypto';
-import { fileURLToPath } from 'url';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 // Resolve the repo-root .env from this file, not the working directory, so
 // `node server/server.js` from the root finds it as well as `npm start`.
 config({ path: fileURLToPath(new URL('../.env', import.meta.url)) });
