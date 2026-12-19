@@ -4,6 +4,15 @@
  * not running; when it is, the same assistant turn goes through the server.
  */
 
+// The text from the first "{" to the last "}" of a model reply (the JSON
+// object it was asked for), or null if there is none. Same result as
+// /\{[\s\S]*\}/, which backtracks badly on text with many "{" and no "}".
+function outermostBraces(text) {
+    const start = text.indexOf('{');
+    const end = text.lastIndexOf('}');
+    return start !== -1 && end > start ? text.slice(start, end + 1) : null;
+}
+
 class AIService {
     constructor() {
         this.apiKey = null;
@@ -127,7 +136,7 @@ Sometimes, in place of a user message, you get a note saying this is an automati
         let reply = raw.trim();
         let commands = [];
         try {
-            const parsed = JSON.parse(raw.match(/\{[\s\S]*\}/)?.[0] ?? raw);
+            const parsed = JSON.parse(outermostBraces(raw) ?? raw);
             reply = typeof parsed.reply === 'string' ? parsed.reply : '';
             commands = Array.isArray(parsed.commands) ? parsed.commands : [];
         } catch {

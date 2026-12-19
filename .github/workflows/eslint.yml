@@ -27,10 +27,11 @@ jobs:
 
       # ESLint and its plugins come from the root package-lock.json, so CI uses
       # the same version and flat config (eslint.config.js) as `npm run lint`.
+      # --ignore-scripts: none of these packages needs an install script.
       - name: Install ESLint
         run: |
-          npm ci
-          npm install --no-save @microsoft/eslint-formatter-sarif@3.1.0
+          npm ci --ignore-scripts
+          npm install --ignore-scripts --no-save @microsoft/eslint-formatter-sarif@3.1.0
 
       - name: Run ESLint (SARIF for code scanning)
         env:

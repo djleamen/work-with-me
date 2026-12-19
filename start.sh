@@ -7,9 +7,9 @@ echo "🎨 Work With Me - Starting Services"
 echo "===================================="
 
 # Check if we're in the right directory
-if [ ! -d "src" ] || [ ! -d "server" ]; then
-    echo "❌ Error: Must run from project root (work-with-me/)"
-    echo "Current directory: $(pwd)"
+if [[ ! -d "src" || ! -d "server" ]]; then
+    echo "❌ Error: Must run from project root (work-with-me/)" >&2
+    echo "Current directory: $(pwd)" >&2
     exit 1
 fi
 
@@ -33,14 +33,15 @@ WEB_PID=$!
 cd ..
 
 # Check if server directory exists
-if [ -d "server" ]; then
+if [[ -d "server" ]]; then
     cd server
     
     # Check if node_modules exists
-    if [ ! -d "node_modules" ]; then
+    if [[ ! -d "node_modules" ]]; then
         echo ""
         echo "📦 Installing WebSocket server dependencies..."
-        npm install
+        # --ignore-scripts: no dependency needs an install script to run the server
+        npm install --ignore-scripts
     fi
     
     # Start WebSocket server

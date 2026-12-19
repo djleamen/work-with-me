@@ -236,9 +236,9 @@ function setPixelColor(imageData, x, y, color) {
 function hexToRgb(hex) {
     const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
     return result ? [
-        parseInt(result[1], 16),
-        parseInt(result[2], 16),
-        parseInt(result[3], 16),
+        Number.parseInt(result[1], 16),
+        Number.parseInt(result[2], 16),
+        Number.parseInt(result[3], 16),
         255
     ] : null;
 }
@@ -289,11 +289,11 @@ const sendButton = document.getElementById('sendMessage');
 
 function escapeHTML(str) {
     return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
 }
 
 function addMessage(content, isUser = false) {
@@ -308,7 +308,7 @@ function addMessage(content, isUser = false) {
     contentDiv.className = 'message-content';
     
     if (typeof content === 'string') {
-        contentDiv.innerHTML = escapeHTML(content).replace(/\n/g, '<br>');
+        contentDiv.innerHTML = escapeHTML(content).replaceAll('\n', '<br>');
     } else {
         contentDiv.appendChild(content);
     }
@@ -370,12 +370,37 @@ function analyzeAIMessageForDrawOffers(message) {
     }
 }
 
-function extractCanvasSubject(message) {
-    const subjectMatch = message.match(/(?:add|put|place)\s+(.*?)\s+(?:onto|to|on)\s+the\s+canvas/i);
-    if (subjectMatch?.[1]) {
-        return subjectMatch[1].trim();
+const PLACEMENT_VERBS = new Set(['add', 'put', 'place']);
+const PLACEMENT_PREPOSITIONS = new Set(['onto', 'to', 'on']);
+
+// The index of the first "on/to/onto the canvas" in words, at or after from,
+// or -1. Works on words rather than one regex, which backtracked badly.
+function findCanvasPhrase(words, from) {
+    for (let i = from; i + 2 < words.length; i++) {
+        if (PLACEMENT_PREPOSITIONS.has(words[i]) && words[i + 1] === 'the' && words[i + 2].startsWith('canvas')) {
+            return i;
+        }
     }
-    return null;
+    return -1;
+}
+
+// "add a red apple to the canvas" -> "a red apple".
+function extractCanvasSubject(message) {
+    const words = message.trim().split(/\s+/);
+    const lower = words.map(word => word.toLowerCase());
+    const verb = lower.findIndex(word => PLACEMENT_VERBS.has(word));
+    if (verb === -1) return null;
+    // If there's no phrase after the first verb there's none after a later one.
+    const phrase = findCanvasPhrase(lower, verb + 2);
+    return phrase === -1 ? null : words.slice(verb + 1, phrase).join(' ');
+}
+
+// True if verb appears as a word and is later followed by "on/to/onto the
+// canvas", as in "put a cat on the canvas".
+function mentionsPlacingOnCanvas(lowerMessage, verb) {
+    const words = lowerMessage.trim().split(/\s+/);
+    const at = words.indexOf(verb);
+    return at !== -1 && findCanvasPhrase(words, at + 1) !== -1;
 }
 
 function buildDrawPromptFromOffer(offer) {
@@ -555,7 +580,7 @@ function analyzeDrawing() {
     
     clearTimeout(drawingTimeout);
     drawingTimeout = setTimeout(() => {
-        performAnalysis();
+        performAnalysis().catch(error => console.error('Drawing analysis failed:', error));
     }, isAIAvailable() ? CHECK_IN_IDLE_MS : 800);
 }
 
@@ -728,16 +753,16 @@ function shouldTriggerDrawFromMessage(lowerMessage) {
         /\bshade\b/,
         /\bcolor\b/,
         /\badd\s+(?:some\s+)?(?:color|colour)/,
-        /\badd\s+.*\b(on|to|onto)\s+the\s+canvas/,
-        /\bput\s+.*\b(on|to|onto)\s+the\s+canvas/,
-        /\bplace\s+.*\b(on|to|onto)\s+the\s+canvas/,
-        /\bmake\s+.*\b(on|to|onto)\s+the\s+canvas/, 
         /\berase\b/,
         /\bremove\b/,
         /\bclear\b/
     ];
 
     if (drawPatterns.some(pattern => pattern.test(lowerMessage))) {
+        return true;
+    }
+
+    if (['add', 'put', 'place', 'make'].some(verb => mentionsPlacingOnCanvas(lowerMessage, verb))) {
         return true;
     }
 
@@ -782,10 +807,18 @@ function shouldTriggerDrawFromMessage(lowerMessage) {
     return phrases.some(phrase => lowerMessage.includes(phrase));
 }
 
+// Drops trailing "!", "." and "?" ("yes!!" -> "yes") without a regex, which
+// backtracked on long runs of punctuation.
+function stripTrailingPunctuation(text) {
+    let end = text.length;
+    while (end > 0 && '!.?'.includes(text[end - 1])) end--;
+    return text.slice(0, end);
+}
+
 function isAffirmativeResponse(lowerMessage) {
     const normalized = lowerMessage.trim();
     if (!normalized) return false;
-    const sanitized = normalized.replace(/[!.?]+$/, '');
+    const sanitized = stripTrailingPunctuation(normalized);
     const affirmations = [
         'yes',
         'yes!',
@@ -815,7 +848,7 @@ function isAffirmativeResponse(lowerMessage) {
 function isNegativeResponse(lowerMessage) {
     const normalized = lowerMessage.trim();
     if (!normalized) return false;
-    const sanitized = normalized.replace(/[!.?]+$/, '');
+    const sanitized = stripTrailingPunctuation(normalized);
     const negatives = [
         'no',
         'no thanks',
@@ -872,10 +905,14 @@ function detectEraseIntent(lowerMessage) {
     return null;
 }
 
-sendButton.addEventListener('click', handleSendMessage);
+function sendMessageFromInput() {
+    handleSendMessage().catch(error => console.error('Failed to send message:', error));
+}
+
+sendButton.addEventListener('click', sendMessageFromInput);
 chatInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter') {
-        handleSendMessage();
+        sendMessageFromInput();
     }
 });
 

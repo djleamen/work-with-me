@@ -8,9 +8,9 @@ echo "==================================="
 echo ""
 
 # Check if we're in the right directory
-if [ ! -d "src" ]; then
-    echo "❌ Error: Must run from project root (work-with-me/)"
-    echo "Current directory: $(pwd)"
+if [[ ! -d "src" ]]; then
+    echo "❌ Error: Must run from project root (work-with-me/)" >&2
+    echo "Current directory: $(pwd)" >&2
     exit 1
 fi
 
