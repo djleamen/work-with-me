@@ -74,6 +74,15 @@ function requireOpenAI() {
 // canvas snapshot, so a single vision model handles chat and drawing together.
 const VISION_MODEL = process.env.OPENAI_VISION_MODEL || 'gpt-5.5';
 
+// The text from the first "{" to the last "}" of a model reply (the JSON
+// object it was asked for), or null if there is none. Same result as
+// /\{[\s\S]*\}/, which backtracks badly on text with many "{" and no "}".
+function outermostBraces(text) {
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  return start !== -1 && end > start ? text.slice(start, end + 1) : null;
+}
+
 function isNextGenModel(model) {
   return /^(gpt-5|o\d)/i.test(model || '');
 }
@@ -275,7 +284,7 @@ class DrawingSession {
     // the JSON format), parse the whole text once, or show it as the reply.
     if (!parser.replyEmitted && count === 0 && full.trim()) {
       try {
-        const parsed = JSON.parse(full.match(/\{[\s\S]*\}/)?.[0] ?? full);
+        const parsed = JSON.parse(outermostBraces(full) ?? full);
         emitReply(parsed.reply);
         (Array.isArray(parsed.commands) ? parsed.commands : []).forEach(emitCommand);
       } catch {

@@ -19,7 +19,7 @@
                     <h3>Tools</h3>
                     <div class="tool-buttons">
                         <button class="tool-btn active" data-tool="pen" title="Pen">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                                 <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
                                 <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
                                 <path d="M2 2l7.586 7.586"></path>
@@ -27,13 +27,13 @@
                             <span>Pen</span>
                         </button>
                         <button class="tool-btn" data-tool="eraser" title="Eraser">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                                 <path d="M20 20H7L3 16l8-8 6 6 3-3 1 1-3 3 2 2v3z"></path>
                             </svg>
                             <span>Eraser</span>
                         </button>
                         <button class="tool-btn" data-tool="fill" title="Fill">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                                 <path d="M19 11H5l7-7 7 7z"></path>
                                 <path d="M5 11v10h14V11"></path>
                                 <circle cx="12" cy="16" r="2" fill="currentColor"></circle>
@@ -41,13 +41,13 @@
                             <span>Fill</span>
                         </button>
                         <button class="tool-btn" data-tool="line" title="Line">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                                 <line x1="5" y1="19" x2="19" y2="5" stroke-width="2"></line>
                             </svg>
                             <span>Line</span>
                         </button>
                         <button class="tool-btn" data-tool="circle" title="Circle">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                                 <circle cx="12" cy="12" r="8"></circle>
                             </svg>
                             <span>Circle</span>
@@ -83,21 +83,21 @@
                 <div class="toolbar-section">
                     <h3>Actions</h3>
                     <button class="action-btn" id="clearCanvas">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                             <polyline points="3 6 5 6 21 6"></polyline>
                             <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                         </svg>
                         Clear Canvas
                     </button>
                     <button class="action-btn" id="undo">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                             <path d="M3 7v6h6"></path>
                             <path d="M21 17a9 9 0 00-9-9 9 9 0 00-6 2.3L3 13"></path>
                         </svg>
                         Undo
                     </button>
                     <button class="action-btn" id="saveImage">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                             <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
                             <polyline points="17 21 17 13 7 13 7 21"></polyline>
                             <polyline points="7 3 7 8 15 8"></polyline>
@@ -109,7 +109,7 @@
                 <div class="toolbar-section">
                     <h3>AI Assistant</h3>
                     <button class="action-btn ai-btn" id="toggleAI">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                             <circle cx="12" cy="12" r="10"></circle>
                             <circle cx="12" cy="12" r="3" fill="currentColor"></circle>
                         </svg>
@@ -155,9 +155,9 @@
                     </div>
                 </div>
                 <div class="chat-input-container">
-                    <input type="text" id="chatInput" placeholder="Ask me anything or request help...">
+                    <input type="text" id="chatInput" aria-label="Message" placeholder="Ask me anything or request help...">
                     <button id="sendMessage" title="Send message">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
                             <line x1="22" y1="2" x2="11" y2="13"></line>
                             <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                         </svg>
