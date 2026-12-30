@@ -4,6 +4,10 @@ An intelligent, interactive drawing web application that combines creative freed
 
 You draw or write on a canvas, and a vision-capable OpenAI model sees a snapshot of it on every turn. It answers in the chat panel and can write or draw on the same canvas, for example writing the answer next to `5 + √25 =`, or sketching what you asked for. If you pause while drawing, it may check in on its own, but only when it has something useful to say.
 
+![The canvas, toolbar and chat panel, running in demo mode](docs/screenshot.png)
+
+*Demo mode, with no API key set. These chat replies are canned; with a key, they come from the model.*
+
 ## Features
 
 - Pen, eraser, fill, line and circle tools, with brush size and colour
